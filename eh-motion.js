@@ -147,7 +147,7 @@
       if (reduce) return;
       var hero = document.querySelector('section');
       if (!hero || hero.offsetHeight < innerHeight * 0.8 || y > innerHeight * 1.4) return;
-      hero.querySelectorAll('img[data-load]').forEach(function (im) { if (!im.closest('a')) im.style.translate = '0 ' + (y * 0.3).toFixed(1) + 'px'; });
+      hero.querySelectorAll('img[data-load]').forEach(function (im) { if (!im.closest('a') && im.style.position === 'absolute') im.style.translate = '0 ' + (y * 0.3).toFixed(1) + 'px'; });
       hero.querySelectorAll('[data-reveal="rise-lg"]').forEach(function (w) { w.style.translate = '0 ' + (y * 0.5).toFixed(1) + 'px'; });
     });
   }
