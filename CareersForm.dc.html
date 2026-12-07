@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./vendor/react.production.min.js"></script>
+<script src="./vendor/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<script src="./eh-motion.js"></script>
+</helmet>
+<section id="apply-form" style="background:#FBF5EC;padding:clamp(56px,8vw,120px) clamp(18px,3.5vw,56px);font-family:'Plus Jakarta Sans',sans-serif;color:#3A2A20;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(32px,5vw,80px);align-items:start;">
+    <div data-reveal="rise" style="background:#3A2A20;color:#FBF5EC;padding:clamp(28px,3.4vw,52px);display:flex;flex-direction:column;gap:20px;">
+      <div style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:11px;letter-spacing:.14em;color:#E3B48F;"><span style="width:9px;height:9px;border:1px solid #E3B48F;"></span>APPLY NOW</div>
+      <h2 style="margin:0;font-weight:700;font-size:clamp(30px,3.4vw,48px);line-height:1.02;letter-spacing:-.025em;text-wrap:balance;">Apply in three simple steps.</h2>
+      <p style="margin:0;font-size:16px;line-height:1.6;color:#CDBBA6;text-wrap:pretty;">Fields marked * are needed for every application. The questions at the end are optional, but they help us get to know you.</p>
+      <ol style="list-style:none;margin:4px 0 0;padding:0;"><li style="display:grid;grid-template-columns:62px 1fr;gap:6px 14px;padding:18px 0;border-top:1px solid rgba(251,245,236,.18);"><span style="font-weight:700;font-size:13px;letter-spacing:.1em;color:#E3B48F;padding-top:4px;white-space:nowrap;">STEP 1</span><span style="display:flex;flex-direction:column;gap:4px;"><span style="font-weight:700;font-size:18px;color:#FBF5EC;">Fill in the form</span><span style="font-size:15px;line-height:1.5;color:#CDBBA6;">Your basic details, experience, current and expected CTC, notice period and location.</span></span></li><li style="display:grid;grid-template-columns:62px 1fr;gap:6px 14px;padding:18px 0;border-top:1px solid rgba(251,245,236,.18);"><span style="font-weight:700;font-size:13px;letter-spacing:.1em;color:#E3B48F;padding-top:4px;white-space:nowrap;">STEP 2</span><span style="display:flex;flex-direction:column;gap:4px;"><span style="font-weight:700;font-size:18px;color:#FBF5EC;">Upload your CV</span><span style="font-size:15px;line-height:1.5;color:#CDBBA6;">A PDF or Word file. It goes straight to our HR team.</span></span></li><li style="display:grid;grid-template-columns:62px 1fr;gap:6px 14px;padding:18px 0;border-top:1px solid rgba(251,245,236,.18);"><span style="font-weight:700;font-size:13px;letter-spacing:.1em;color:#E3B48F;padding-top:4px;white-space:nowrap;">STEP 3</span><span style="display:flex;flex-direction:column;gap:4px;"><span style="font-weight:700;font-size:18px;color:#FBF5EC;">Hear back from HR</span><span style="font-size:15px;line-height:1.5;color:#CDBBA6;">If your profile fits a current or upcoming opening, we will call you to set up an interview.</span></span></li></ol>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#CDBBA6;">Questions about a role? Write to <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=hr@engineershorizon.com&amp;su=Job%20application%20-%20%5BRole%5D" target="_blank" rel="noopener" style="color:#FBF5EC;font-weight:700;border-bottom:1px solid #E3B48F;text-decoration:none;">hr@engineershorizon.com</a></p>
+    </div>
+    <div style="display:flex;flex-direction:column;">
+      <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+        <div style="border:1px solid rgba(58,42,32,.2);padding:36px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-weight:600;font-size:11px;letter-spacing:.14em;color:#A8643F;">APPLICATION RECEIVED</div>
+          <div style="font-size:26px;font-weight:700;letter-spacing:-.02em;">Thank you, {{ firstName }}. Your application is with our HR team.</div>
+          <p style="margin:0;color:#6B5546;line-height:1.6;">If your profile fits a current or upcoming opening, we'll call you to set up an interview.</p>
+          <button onClick="{{ reset }}" style="align-self:flex-start;margin-top:8px;font-weight:600;font-size:11px;letter-spacing:.14em;background:transparent;border:1px solid #3A2A20;color:#3A2A20;padding:0 18px;height:44px;cursor:pointer;">SEND ANOTHER APPLICATION</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ submit }}" style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 28px;">
+          <input name="company" tabIndex="-1" autoComplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;">
+          <div style="grid-column:1/-1;padding:30px 0 2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;color:#A8643F;">ABOUT YOU</div><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">FULL NAME *</span><input required type="text" name="name" placeholder="Your full name" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">MOBILE *</span><input required type="tel" name="phone" placeholder="+91" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">EMAIL *</span><input required type="email" name="email" placeholder="you@email.com" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">CURRENT LOCATION *</span><input required type="text" name="location" placeholder="e.g. Wakad, Pune" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><div style="grid-column:1/-1;padding:30px 0 2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;color:#A8643F;">THE ROLE</div><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">DEPARTMENT *</span><select required name="department" defaultValue="" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"><option value="" disabled="">Choose one</option><option value="Engineering &amp; Projects">Engineering &amp; Projects</option><option value="HR">HR</option><option value="Sales &amp; CRM">Sales &amp; CRM</option><option value="Accounts &amp; Finance">Accounts &amp; Finance</option><option value="D&amp;D (Design &amp; Drawing)">D&amp;D (Design &amp; Drawing)</option><option value="Liaisoning">Liaisoning</option><option value="Marketing &amp; Graphic Designing">Marketing &amp; Graphic Designing</option><option value="IT">IT</option><option value="Legal">Legal</option><option value="Other">Other</option></select></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">ROLE YOU ARE APPLYING FOR *</span><input required type="text" name="role" placeholder="e.g. Site Engineer" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><div style="grid-column:1/-1;padding:30px 0 2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;color:#A8643F;">EXPERIENCE &amp; PACKAGE</div><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">CURRENT COMPANY</span><input type="text" name="current_company" placeholder="Write &quot;Fresher&quot; if this is your first job" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">TOTAL EXPERIENCE *</span><input required type="text" name="total_exp" placeholder="e.g. 4 years" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">RELEVANT EXPERIENCE *</span><input required type="text" name="relevant_exp" placeholder="e.g. 3 years" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">CURRENT FIXED CTC (PER YEAR) *</span><input required type="text" name="current_ctc" placeholder="e.g. ₹4.8 L" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">EXPECTED CTC (PER YEAR) *</span><input required type="text" name="expected_ctc" placeholder="e.g. ₹6 L" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">NOTICE PERIOD *</span><select required name="notice" defaultValue="" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"><option value="" disabled="">Choose one</option><option value="Immediate joiner">Immediate joiner</option><option value="15 days">15 days</option><option value="30 days">30 days</option><option value="45 days">45 days</option><option value="60 days">60 days</option><option value="90 days">90 days</option></select></label><div style="grid-column:1/-1;padding:30px 0 2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;color:#A8643F;">YOUR CV</div><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);grid-column:1/-1;"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">UPLOAD YOUR CV *</span><input required type="file" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange="{{ onFile }}" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:#3A2A20;padding:10px 0;width:100%;"><span style="font-size:12px;line-height:1.4;color:#8A7262;">PDF or Word file, up to 5 MB.</span></label><div style="grid-column:1/-1;padding:30px 0 2px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;color:#A8643F;">A LITTLE MORE ABOUT YOU<span style="font-weight:500;font-size:12px;letter-spacing:0;color:#8A7262;text-transform:none;"> (optional)</span></div><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);grid-column:1/-1;"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">WHY SHOULD WE CONSIDER YOU FOR THIS ROLE?</span><textarea name="why_you" rows="3" maxLength="1500" placeholder="A few lines is enough" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;resize:vertical;line-height:1.5;"></textarea></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);grid-column:1/-1;"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">WHAT UNIQUE SKILLS OR VALUE CAN YOU BRING TO ENGINEERS HORIZON?</span><textarea name="unique_value" rows="3" maxLength="1500" placeholder="Skills, tools, ways of working…" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;resize:vertical;line-height:1.5;"></textarea></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);grid-column:1/-1;"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">ONE PROFESSIONAL ACHIEVEMENT YOU ARE PROUD OF</span><textarea name="achievement" rows="3" maxLength="1500" placeholder="What you did and what came of it" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;resize:vertical;line-height:1.5;"></textarea></label><label style="display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid rgba(58,42,32,.22);grid-column:1/-1;"><span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:10px;letter-spacing:.14em;color:#6B5546;">LINKEDIN PROFILE / PORTFOLIO</span><input type="url" name="linkedin" placeholder="https://" style="border:0;background:transparent;font:500 17px 'Plus Jakarta Sans',sans-serif;color:#3A2A20;outline:none;padding:6px 0;min-height:40px;width:100%;"></label>
+          <label style="grid-column:1/-1;display:flex;gap:12px;align-items:flex-start;padding:22px 0 4px;cursor:pointer;">
+            <input required type="checkbox" name="consent" style="width:18px;height:18px;margin:2px 0 0;accent-color:#3A2A20;flex:0 0 auto;">
+            <span style="font-size:13px;line-height:1.55;color:#6B5546;">I confirm these details are correct and agree to be contacted by Engineers Horizon about my application. My details are only used for hiring.</span>
+          </label>
+          <div style="grid-column:1/-1;padding-top:18px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+            <sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+              <p role="alert" style="flex-basis:100%;margin:0;padding:12px 14px;border:1px solid #A8643F;color:#7A3F1F;background:#F6E7DA;font-size:14px;line-height:1.5;">{{ errorText }}</p>
+            </sc-if>
+            <button type="submit" disabled="{{ sending }}" style="height:52px;display:flex;align-items:stretch;border:0;padding:0;cursor:pointer;opacity:{{ btnOpacity }};background:#3A2A20;color:#FBF5EC;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:12px;letter-spacing:.14em;" style-hover="background:#A8643F;">
+              <span style="display:flex;align-items:center;padding:0 24px;">{{ btnLabel }}</span>
+              <span style="display:flex;align-items:center;padding:0 16px;border-left:1px solid rgba(251,245,236,.3);">»</span>
+            </button>
+          </div>
+        </form>
+      </sc-if>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;1440px&quot;,&quot;height&quot;:&quot;1400px&quot;}}">
+class Component extends DCLogic {
+  // Applications go to the "Job Applications" tab of the Google Sheet "EH Website Leads",
+  // the CV is saved in the Google Drive folder "EH Website — CVs", and HR gets an email with the CV attached.
+  static SHEET_URL = 'https://script.google.com/macros/s/AKfycbxJ5_3K8rL-_ay1OtEKpkZndk4IjIkXLHTUtXNbrNqsptHrzoz3PA6Cr6bw_QL9ouHo/exec';
+  static MAX_CV = 5 * 1024 * 1024;
+  state = { sent: false, sending: false, failed: false, errorText: '', name: '' };
+
+  onFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (file.size > Component.MAX_CV) { e.target.value = ''; this.setState({ failed: true, errorText: 'Your CV is larger than 5 MB. Please upload a smaller PDF or Word file.' }); return; }
+    if (!/\.(pdf|docx?)$/i.test(file.name)) { e.target.value = ''; this.setState({ failed: true, errorText: 'Please upload your CV as a PDF or Word (.doc, .docx) file.' }); return; }
+    if (this.state.failed) this.setState({ failed: false });
+  }
+
+  readFile(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1] || '');
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+  }
+
+  async save(form) {
+    const f = new FormData(form);
+    if ((f.get('company') || '').toString().trim()) { this.setState({ sent: true }); return; } // spam bot
+    const v = (k, max) => { const s = (f.get(k) || '').toString().trim(); return s === '' ? null : s.slice(0, max); };
+    const phone = (v('phone', 40) || '').replace(/[^0-9+() -]/g, '').slice(0, 20);
+    if (phone.replace(/\D/g, '').length < 10) { this.setState({ failed: true, errorText: 'Please enter a valid mobile number (at least 10 digits).' }); return; }
+    const cv = f.get('cv');
+    if (!cv || !cv.size) { this.setState({ failed: true, errorText: 'Please upload your CV (PDF or Word, up to 5 MB).' }); return; }
+    if (cv.size > Component.MAX_CV) { this.setState({ failed: true, errorText: 'Your CV is larger than 5 MB. Please upload a smaller file.' }); return; }
+    this.setState({ sending: true, failed: false, name: v('name', 120) || '' });
+    try {
+      const cvData = await this.readFile(cv);
+      const row = {
+        form: 'career',
+        full_name: v('name', 120), phone, email: v('email', 200), current_location: v('location', 120),
+        department: v('department', 80), role: v('role', 120), current_company: v('current_company', 160),
+        total_experience: v('total_exp', 60), relevant_experience: v('relevant_exp', 60),
+        current_ctc: v('current_ctc', 60), expected_ctc: v('expected_ctc', 60), notice_period: v('notice', 40),
+        why_you: v('why_you', 1500), unique_value: v('unique_value', 1500), achievement: v('achievement', 1500),
+        linkedin: v('linkedin', 300), source_page: 'Careers',
+        cv_name: String(cv.name).slice(0, 150), cv_type: cv.type || 'application/octet-stream', cv_data: cvData
+      };
+      // Google Apps Script doesn't let another website read its reply, so this goes "no-cors" as plain text:
+      // the application still lands in the sheet; a network failure still shows the error message below.
+      await fetch(Component.SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) });
+      this.setState({ sending: false, sent: true });
+    } catch (err) {
+      let preview = false;
+      try { preview = window.__omEditor === 1 || window.parent !== window; } catch (e) { preview = true; }
+      this.setState({ sending: false, failed: true, errorText: preview
+        ? 'This design preview blocks sending. The form works on the live website and on localhost.'
+        : "Sorry, we couldn't send your application just now. Please check your internet and try again, or email your CV to hr@engineershorizon.com." });
+    }
+  }
+
+  renderVals() {
+    return {
+      sent: this.state.sent, notSent: !this.state.sent, sending: this.state.sending,
+      firstName: (this.state.name || 'there').trim().split(' ')[0] || 'there',
+      btnLabel: this.state.sending ? 'SENDING…' : 'SUBMIT APPLICATION', btnOpacity: this.state.sending ? 0.7 : 1,
+      failed: this.state.failed, errorText: this.state.errorText,
+      onFile: e => this.onFile(e),
+      submit: e => { e.preventDefault(); if (!this.state.sending) this.save(e.currentTarget || e.target); },
+      reset: () => this.setState({ sent: false, failed: false, name: '' })
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -50,6 +50,12 @@ To change who gets the email alerts, or anything else in the script:
 2. **Deploy → Manage deployments → pencil icon → Version: New version → Deploy.** The web-app link stays the same, so the website doesn't need changing.
 3. Copy the same change into `google-apps-script/eh-leads-sheet-script.gs` here, so the repo stays in step.
 
+## Job applications (Careers page)
+
+The Careers page has an application form (`CareersForm.dc.html`). Each application goes to the **Job Applications** tab of the same Google Sheet, the candidate's CV is saved in the Google Drive folder **EH Website — CVs**, and **hr@engineershorizon.com** gets an email with the CV attached. Change who gets these emails in `HR_NOTIFY` in `google-apps-script/eh-leads-sheet-script.gs`.
+
+After changing the script, paste it into the Apps Script editor, run `setupCareers` once (it asks for Google Drive permission), then **Deploy → Manage deployments → Edit → Version: New version → Deploy**. The web-app link stays the same.
+
 ## Before launch
 
 - Replace the placeholder content: event dates on the Events page, and the EH-Privilege reward terms.

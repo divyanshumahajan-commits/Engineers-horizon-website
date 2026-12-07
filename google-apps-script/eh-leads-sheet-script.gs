@@ -2,6 +2,8 @@
 //   Site-visit enquiries  → first tab (Website Leads)
 //   Channel partner forms → "Channel Partners" tab (made automatically on the first entry)
 //   Referral forms        → "Referrals" tab (made automatically on the first entry)
+//   Job applications      → "Job Applications" tab; each CV is saved in the Google Drive
+//                           folder "EH Website — CVs" and attached to HR's email alert
 
 const SHEET_ID = '1PEfL3XawIEVv4eD_ibjHkYKBjAykVkKKubmo_5P48i8';
 const SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
@@ -12,6 +14,13 @@ const NOTIFY = [
   'divyanshu.mahajan@engineershorizon.com',
   'media@engineershorizon.com'
 ];
+
+// Who gets an email for every job application from the Careers page
+const HR_NOTIFY = [
+  'hr@engineershorizon.com'
+];
+const CV_FOLDER = 'EH Website — CVs';
+const CV_MAX_BYTES = 5 * 1024 * 1024;
 
 const FORMS = {
   enquiry: {
@@ -34,6 +43,18 @@ const FORMS = {
     headers: ['Received At', 'Referrer Name', 'Referrer Phone', 'Referrer Project', 'Referrer Flat', 'Friend Name', 'Friend Phone', 'Friend Project', 'Source Page'],
     fields: ['referrer_name', 'referrer_phone', 'referrer_project', 'referrer_flat', 'friend_name', 'friend_phone', 'friend_project', 'source_page'],
     required: ['referrer_name', 'friend_phone']
+  },
+  career: {
+    label: 'Job application', nameKey: 'full_name', extraKey: 'role',
+    tab: 'Job Applications', notify: HR_NOTIFY, maxLen: 1500, cv: true,
+    headers: ['Received At', 'Full Name', 'Mobile', 'Email', 'Current Location', 'Department', 'Role Applied For', 'Current Company',
+      'Total Experience', 'Relevant Experience', 'Current Fixed CTC', 'Expected CTC', 'Notice Period', 'CV',
+      'Why should we consider you?', 'Unique skills / value', 'Proud achievement', 'LinkedIn / Portfolio', 'Source Page'],
+    fields: ['full_name', 'phone', 'email', 'current_location', 'department', 'role', 'current_company',
+      'total_experience', 'relevant_experience', 'current_ctc', 'expected_ctc', 'notice_period', 'cv_link',
+      'why_you', 'unique_value', 'achievement', 'linkedin', 'source_page'],
+    required: ['full_name', 'phone', 'email', 'current_location', 'department', 'role', 'total_experience',
+      'relevant_experience', 'current_ctc', 'expected_ctc', 'notice_period', 'cv_data']
   }
 };
 
@@ -47,7 +68,7 @@ function doPost(e) {
 
     // A cell starting with = + - @ would be read as a formula; the ' keeps it as plain text (phone numbers start with +)
     const safe = v => {
-      const s = v == null ? '' : String(Array.isArray(v) ? v.join(', ') : v).slice(0, 300);
+      const s = v == null ? '' : String(Array.isArray(v) ? v.join(', ') : v).slice(0, cfg.maxLen || 300);
       return /^[=+\-@]/.test(s) ? "'" + s : s;
     };
 
@@ -60,10 +81,18 @@ function doPost(e) {
       sheet.getRange(1, 1, 1, cfg.headers.length).setFontWeight('bold');
     }
     const when = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'dd-MM-yyyy HH:mm');
+
+    // Job applications: save the CV in Drive first, so its link goes into the sheet row
+    let cvBlob = null;
+    if (cfg.cv) {
+      cvBlob = saveCv(d, when);
+      if (!cvBlob) return reply({ ok: false, error: 'CV missing, too large or not a PDF/Word file' });
+    }
+
     sheet.appendRow([when].concat(cfg.fields.map(k => safe(d[k]))));
 
     // Email alert — if it fails (e.g. daily email limit), the row is still saved
-    try { notify(cfg, d, when); } catch (mailErr) { console.error('Email alert failed: ' + mailErr); }
+    try { notify(cfg, d, when, cvBlob); } catch (mailErr) { console.error('Email alert failed: ' + mailErr); }
     return reply({ ok: true });
   } catch (err) {
     return reply({ ok: false, error: String(err) });
@@ -72,7 +101,40 @@ function doPost(e) {
   }
 }
 
-function notify(cfg, d, when) {
+// Saves the uploaded CV to the "EH Website — CVs" Drive folder (made on first use).
+// The file can be opened by anyone in the company Google account who has the link; HR also gets it as an attachment.
+function saveCv(d, when) {
+  if (!/\.(pdf|docx?)$/i.test(String(d.cv_name || ''))) return null;
+  const bytes = Utilities.base64Decode(String(d.cv_data || ''));
+  if (!bytes.length || bytes.length > CV_MAX_BYTES) return null;
+  const clean = v => String(v || '').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 60);
+  const ext = String(d.cv_name).match(/\.(pdf|docx?)$/i)[0].toLowerCase();
+  const name = clean(d.full_name) + ' - ' + clean(d.role) + ' - CV ' + when.replace(':', '.') + ext;
+  const blob = Utilities.newBlob(bytes, String(d.cv_type || 'application/octet-stream'), name);
+  const folders = DriveApp.getFoldersByName(CV_FOLDER);
+  const folder = folders.hasNext() ? folders.next() : DriveApp.createFolder(CV_FOLDER);
+  const file = folder.createFile(blob);
+  d.cv_link = file.getUrl();
+  delete d.cv_data; // keep the big file data out of the sheet and the email table
+  return blob;
+}
+
+// Run this once from the editor (select "setupCareers" → Run) after pasting the new script:
+// it asks for Google Drive permission and creates the "Job Applications" tab and the CV folder.
+function setupCareers() {
+  const cfg = FORMS.career;
+  const book = SpreadsheetApp.openById(SHEET_ID);
+  if (!book.getSheetByName(cfg.tab)) {
+    const sheet = book.insertSheet(cfg.tab);
+    sheet.appendRow(cfg.headers);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, cfg.headers.length).setFontWeight('bold');
+  }
+  if (!DriveApp.getFoldersByName(CV_FOLDER).hasNext()) DriveApp.createFolder(CV_FOLDER);
+  return 'Careers set up: tab "' + cfg.tab + '" and Drive folder "' + CV_FOLDER + '" are ready.';
+}
+
+function notify(cfg, d, when, attachment) {
   const esc = v => String(v == null || v === '' ? '—' : (Array.isArray(v) ? v.join(', ') : v))
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const plain = v => String(v == null ? '' : v).replace(/[\r\n]+/g, ' ').slice(0, 80);
@@ -90,9 +152,10 @@ function notify(cfg, d, when) {
 
   const subject = 'New ' + cfg.label + ': ' + plain(d[cfg.nameKey]) + (d[cfg.extraKey] ? ' · ' + plain(d[cfg.extraKey]) : '');
   const options = { htmlBody: html, name: 'EH Website' };
+  if (attachment) options.attachments = [attachment];
   if (d.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) options.replyTo = String(d.email); // hitting Reply emails the lead
 
-  MailApp.sendEmail(NOTIFY.join(','), subject, 'New ' + cfg.label + ' at ' + when + '. Open the sheet: ' + SHEET_URL, options);
+  MailApp.sendEmail((cfg.notify || NOTIFY).join(','), subject, 'New ' + cfg.label + ' at ' + when + '. Open the sheet: ' + SHEET_URL, options);
 }
 
 // Opening the web-app link in a browser shows this, so you can check it's live
